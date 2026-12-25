@@ -1,0 +1,4 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -eu
+root=${CU_SCRIPT_DIR:-"$HOME/ChameleonUltra/software/script"}
+exec "$root/venv/bin/python" "$(dirname "$(realpath "$0")")/cu_termux.py" "$@"
