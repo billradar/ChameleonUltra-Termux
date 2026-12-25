@@ -175,6 +175,7 @@ def choose_device(explicit=None):
     return path
 
 def main():
+    import cu_direct
     root=Path(os.environ.get("CU_SCRIPT_DIR",str(Path.home()/"ChameleonUltra/software/script"))).resolve()
     if not (root/"chameleon_cli_main.py").is_file():
         raise SystemExit("Set CU_SCRIPT_DIR to the official software/script directory")
@@ -186,8 +187,15 @@ def main():
     ports.comports=lambda *a,**kw: [SimpleNamespace(vid=0x6868,pid=0x8686,device="tcp:127.0.0.1:4321")]
     sys.modules["serial.tools.list_ports_posix"]=ports
     import chameleon_com as com
-    backend=Backend()
-    com.socket=backend
+    if os.getenv("CU_BACKEND","direct")=="bridge":
+        backend=Backend()
+        com.socket=backend
+    else:
+        backend=cu_direct.Factory()
+        ports.comports=lambda *a,**kw: [SimpleNamespace(vid=0x6868,pid=0x8686,device="cu-usb")]
+        # Select upstream serial branch for this module only.
+        com.ANDROID=False
+        com.serial=backend
     print("Termux USB: hw connect")
     try: runpy.run_path("chameleon_cli_main.py",run_name="__main__")
     finally:
