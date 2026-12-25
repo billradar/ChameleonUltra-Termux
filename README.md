@@ -33,3 +33,11 @@ hw disconnect
 前版在 Android Termux、Python 3.14 和 libusb 1.0.30 上实测固件 v2.3 查询与断开恢复。桥接模式已通过两轮自动发现及重连。Python 直连仍需真机验证，连接时应显示 USB direct 115200 8N1，断开时应显示 LINE_CODING_RESTORE=PASS。运行 python -m unittest -v 做离线测试。未验证热拔插、DFU 或长时间运行。退出前建议执行 hw disconnect，正常恢复时显示 Kernel driver states: 1 1。
 
 卸载快捷命令前用 readlink "$PREFIX/bin/cu-termux" 确认指向本项目，再执行 unlink "$PREFIX/bin/cu-termux"。
+
+## 安装与卸载
+
+已有官方 CLI 和虚拟环境时，在项目根目录运行 `bash install.sh`。脚本检查环境，创建或复用指向本项目的 cu-termux 快捷命令。卸载时运行 `bash install.sh remove`，只移除指向此项目的链接，保留设备数据和虚拟环境。
+
+也可以运行 `bash build-deb.sh` 生成架构无关的 Termux 启动器包。请先卸载源码快捷命令，再运行 `apt install ./cu-termux_0.2.0_all.deb`。包依赖系统 Python、libusb、bash、termux-api 和 coreutils，仍需另装配套 Android 应用以及官方 CLI 和虚拟环境。包管理器卸载命令为 `apt remove cu-termux`。仅支持标准 com.termux 前缀。
+
+意外拔出时无法向离线设备恢复参数。重新插入后运行 hw connect，如此前指定了固定路径请重新启动并重新选择。仅模拟了断开异常，尚未做真机热拔插验收。
