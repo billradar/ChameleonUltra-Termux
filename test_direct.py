@@ -44,3 +44,18 @@ class Tests(unittest.TestCase):
         with self.assertRaises(OSError): d.Direct('cu-usb',115200)
         self.assertEqual(usb.restore.call_count,3)
         usb.restore.assert_called_with(b'initial')
+
+    def test_unplug_cleanup(self):
+        port=d.Direct.__new__(d.Direct)
+        port.lock=d.threading.Lock()
+        port.is_open=True
+        port.stack=d.ExitStack()
+        release=Mock()
+        port.stack.callback(release)
+        port.stack.callback(Mock(side_effect=OSError("device removed")))
+        with patch("sys.stderr") as stderr:
+            port.close()
+            port.close()
+            self.assertTrue(stderr.write.called)
+        release.assert_called_once()
+        self.assertFalse(port.is_open)
