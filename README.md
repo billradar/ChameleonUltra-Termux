@@ -1,6 +1,6 @@
 # ChameleonUltra-Termux
 
-为已有的 Chameleon Ultra 官方 Python CLI 提供免 Root USB 通信。使用 Termux:API 和 libusb，保留官方源码。仅支持已测试布局的 6868:8686 设备。通过私有 Unix 套接字复用官方 Socket 后端，不监听 TCP 端口。
+为已有的 Chameleon Ultra 官方 Python CLI 提供免 Root USB 通信。使用 Termux:API 和 libusb，保留官方源码。仅支持已测试布局的 6868:8686 设备。默认通过私有 Unix 套接字传递一次 USB FD，随后由 CLI 进程直接读写 libusb，设置并回读 115200 8N1，关闭时恢复原参数。运行 CU_BACKEND=bridge cu-termux 可回退到已验证的转发模式，不监听 TCP 端口。
 
 ## 已安装官方 CLI 的用户
 
@@ -26,10 +26,10 @@ hw version
 hw disconnect
 ```
 
-每次连接重新枚举。只有一个 USB 设备时自动选择，获得授权后核对 VID/PID。多个设备时运行 termux-usb -l，再按实际地址运行 cu-termux /dev/bus/usb/001/002。显式指定的地址在重插后可能失效。自动连接语法不兼容时可尝试 hw connect -p tcp:127.0.0.1:4321，此地址只作内部标识。
+每次连接重新枚举。只有一个 USB 设备时自动选择，获得授权后核对 VID/PID。多个设备时运行 termux-usb -l，再按实际地址运行 cu-termux /dev/bus/usb/001/002。显式指定的地址在重插后可能失效。仅桥接模式下，自动连接语法不兼容时可尝试 hw connect -p tcp:127.0.0.1:4321，此地址只作内部标识。
 
 ## 验证范围
 
-前版在 Android Termux、Python 3.14 和 libusb 1.0.30 上实测固件 v2.3 查询与断开恢复。新版自动发现和重连仍需真机验证。运行 python -m unittest -v 做离线测试。未验证热拔插、DFU 或长时间运行。退出前建议执行 hw disconnect，正常恢复时显示 Kernel driver states: 1 1。
+前版在 Android Termux、Python 3.14 和 libusb 1.0.30 上实测固件 v2.3 查询与断开恢复。桥接模式已通过两轮自动发现及重连。Python 直连仍需真机验证，连接时应显示 USB direct 115200 8N1，断开时应显示 LINE_CODING_RESTORE=PASS。运行 python -m unittest -v 做离线测试。未验证热拔插、DFU 或长时间运行。退出前建议执行 hw disconnect，正常恢复时显示 Kernel driver states: 1 1。
 
 卸载快捷命令前用 readlink "$PREFIX/bin/cu-termux" 确认指向本项目，再执行 unlink "$PREFIX/bin/cu-termux"。
