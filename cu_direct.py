@@ -111,7 +111,10 @@ class Direct:
         with self.lock:
             if self.is_open:
                 self.is_open=False
-                self.stack.close()
+                try:
+                    self.stack.close()
+                except OSError as error:
+                    print(f"USB cleanup incomplete: {error}",file=sys.stderr)
 
     shutdown=close
 
